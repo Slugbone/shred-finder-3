@@ -3,7 +3,6 @@ import pandas as pd
 import numpy as np
 import math
 from geopy.geocoders import Nominatim
-import os
 import re
 
 # --- Page Config ---
@@ -106,10 +105,11 @@ if city and state_code:
         # Display Map
         st.subheader("📍 Map Overview")
         
+        # FIXED: Column names must be lowercase 'lat' and 'lon' for streamlit.map
         map_data = pd.DataFrame({
-            "Lat": [user_lat] + list(regional_df['Latitude']) + list(nationwide_df['Latitude']),
-            "Lon": [user_lon] + list(regional_df['Longitude']) + list(nationwide_df['Longitude']),
-            "Label": [f"You ({city})"] + [f"{row['Company']} (${row['Price Num']})" if pd.notna(row['Price Num']) else row['Company'] for _, row in regional_df.iterrows()] + [f"{row['Company']} (Nationwide)" for _, row in nationwide_df.iterrows()]
+            "lat": [user_lat] + list(regional_df['Latitude']) + list(nationwide_df['Latitude']),
+            "lon": [user_lon] + list(regional_df['Longitude']) + list(nationwide_df['Longitude']),
+            "name": [f"You ({city})"] + [f"{row['Company']} (${row['Price Num']})" if pd.notna(row['Price Num']) else row['Company'] for _, row in regional_df.iterrows()] + [f"{row['Company']} (Nationwide)" for _, row in nationwide_df.iterrows()]
         })
         
         st.map(map_data)
@@ -118,16 +118,15 @@ if city and state_code:
         st.subheader("📋 Provider Options")
         
         with st.expander("Nearby Providers (Sorted by Distance/Price)"):
-            with st.expander("Nearby Providers (Sorted by Distance/Price)"):
-                if len(regional_df) == 0:
-                    st.write("No providers within the selected radius.")
-                else:
-                    cols = ["Company", "Distance", "Price Num", "Phone", "Website"]
-                    st.dataframe(regional_df[cols], hide_index=True, use_container_width=True)
+            if len(regional_df) == 0:
+                st.write("No providers within the selected radius.")
+            else:
+                cols = ["Company", "Distance", "Price Num", "Phone", "Website"]
+                st.dataframe(regional_df[cols], hide_index=True, use_container_width=True)
 
         with st.expander("Nationwide Providers (Sorted by Price)"):
             st.write("These providers serve all US locations.")
-            st.dataframe(nationwide_df[["Company", "Price Num", "Phone", "Website"]] )
+            st.dataframe(nationwide_df[["Company", "Price Num", "Phone", "Website"]])
             
     except Exception as e:
         st.error(f"Error getting location: {e}")
